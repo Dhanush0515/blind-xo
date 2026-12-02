@@ -1,0 +1,1 @@
+{"name":"blind-xo","version":"1.0.0","private":true,"description":"Hidden-information three-piece tic-tac-toe","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":">=18"}}
