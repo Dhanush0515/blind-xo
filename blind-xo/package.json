@@ -1,1 +1,1 @@
-{"name":"blind-xo","version":"1.1.0-rc.1","private":true,"description":"Browser game hub for Blind XO and Classic Battleship","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":">=18"}}
+{"name":"blind-xo","version":"1.1.1","private":true,"description":"Browser game hub for Blind XO and Classic Battleship","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":">=18"}}

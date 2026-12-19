@@ -1,0 +1,18 @@
+:root {
+  color-scheme: dark;
+  --bg:#0c1018; --surface:#161b29; --raised:#1e2533; --text:#f4f6fa; --sub:#aab4c6; --line:#364157;
+  --violet:#b8a9ff; --teal:#83eadb; --amber:#ffbd78; --danger:#ff9cae; --success:#79e2b3;
+  --radius:14px; --space:clamp(14px,3vw,32px); --shadow:0 12px 28px #080d1930; --speed:160ms;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f3f5fa; --surface:#fff; --raised:#e8edf6; --text:#151d2e; --sub:#4b5970; --line:#c1ccdd;
+  --violet:#5234bd; --teal:#006c61; --amber:#99510f; --danger:#a52648; --success:#087648;
+}
+.arcade-nav {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.arcade-nav a {color:var(--text);text-decoration:none;font-weight:700}
+.arcade-nav .nav-controls {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.arcade-nav button {font:650 .82rem var(--font);min-height:40px;padding:6px 10px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.arcade-nav button:hover,.arcade-nav a:hover {color:var(--accent,var(--violet))}
+:focus-visible {outline:3px solid var(--accent,var(--violet));outline-offset:3px}
