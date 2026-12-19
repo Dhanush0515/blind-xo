@@ -1,55 +1,79 @@
-# Blind XO · v1.0
+# Game Hub · v1.1.0-rc.1
 
-A hidden-information, three-piece tic-tac-toe game for mobile and desktop browsers. Includes computer matches and two-player private online rooms.
+Two browser games with solo computer opponents and private two-player rooms. Visit
+the hub at `/`, Blind XO at `/blind-xo` or Battleship at `/battleship`.
 
 ## Run locally
 
-1. Install Node.js 18 or newer (a supported LTS version is recommended): https://nodejs.org/.
-2. Extract the ZIP. Open the `blind-xo` folder in VS Code or your terminal.
-3. Run `npm start` (no external npm packages are required).
-4. Open http://localhost:3000 in your browser. Keep the terminal running.
-5. For multiplayer testing, create a room in one browser tab and join using its six-character code in another tab or private window. For a second device on your Wi-Fi, use your computer's LAN IP address and port 3000; allow inbound traffic through your firewall if needed. `localhost` on your phone refers to the phone, not your computer.
+Use Node.js 18 or newer with npm. From the repository root:
 
-Use `npm test` to run the automated tests. Use Ctrl+C in the terminal to stop the server. You can change the port with the `PORT` environment variable.
+```sh
+cd blind-xo
+npm start
+```
 
-## Rules
+Open `http://localhost:3000`. The same process serves both games, their assets
+and their APIs. There are no external packages or build steps. Run `npm test`
+from the same directory. The suite covers both game engines, AI simulations,
+routes and authoritative multiplayer flows.
 
-- X starts. In computer mode you are X. In private rooms the host is X, including rematches.
-- Each side can see its own pieces, the opponent's piece count, and both clocks, but not the opponent's locations.
-- Place up to three pieces. After that, select one of your three pieces and move it to any other unoccupied square.
-- Colliding with a hidden opponent piece causes a brief red flash (550 ms); no piece moves and the turn does not change. The clock continues.
-- Complete a row, column or diagonal to win. If your total allotted thinking time expires, you lose. Resigning also ends a match. The full board is revealed afterward.
-- Choose 1, 2 or 3 minutes per player before a match. The default is 2 minutes. Clocks are cumulative, not reset per turn. No automatic draw rule is used.
-- In an online game both players must accept a rematch. Refreshing the same tab can restore its session while the server still has the room.
+## Blind XO
 
-## Source map
+Choose an AI difficulty or create a private room. X starts. Place up to three
+pieces, then move one of your pieces on each turn. Opposing pieces stay hidden
+until the match ends. A collision keeps your turn and the clock running. Complete
+a row, column or diagonal, or outlast your opponent's cumulative clock, to win.
+Old invitations such as `/?room=ABCDEF` still open Blind XO.
 
-| File | Responsibility |
-|---|---|
-| `public/index.html` | Menu, lobby, match screen, tutorial and accessible controls |
-| `public/style.css` | Responsive modern styling, marks, collision and victory animations, reduced-motion support |
-| `public/engine.js` | Shared deterministic game state, winning lines, validation, clocks, masked views and AI |
-| `public/app.js` | Browser interactions, rendering, selection, sound, computer scheduling and online polling |
-| `server.js` | Authoritative multiplayer state, room creation, join, player tokens, move validation, rematches and cleanup |
-| `test/game.test.js` | Engine and HTTP integration tests |
-| `package.json` | Node commands and runtime requirement |
+## Battleship
 
-This edition uses vanilla JavaScript, CSS, HTML and Node's built-in HTTP server instead of the earlier suggested React/TypeScript/Vite/Socket.IO stack. That keeps setup simple: no dependencies, build step or package download. The frontend and engine can later be migrated to React if needed.
+Deploy ships of lengths 5, 4, 3, 3 and 2. Place them on the 10×10 board using
+click, touch, keyboard arrows and Enter, or desktop drag-and-drop. Rotate with
+**R** or the Rotate button. Randomize for a quick start. Ships can touch.
+Both players must ready up before combat. Each turn allows one shot. Sink all
+five opposing ships to win. The match reveals both fleets and shows shot totals
+and accuracy when it ends.
 
-## How the engine works
+Defaults are 30 seconds per turn and 3 minutes for deployment. Both timers
+can be disabled. A deployment deadline fills missing ships, preserving existing
+placements when possible. A turn timeout skips your turn. Three consecutive
+timeouts by the same player forfeit the game, and a valid shot resets that
+player's count. Solo play has three difficulties and a configurable thinking
+delay. Sound can be muted. Battleship results and the guest name are stored
+locally in the browser.
 
-The real board is an array of nine entries (`null`, `X` or `O`). `move()` validates the active side and move source. It checks whether the destination belongs to the other side before changing anything. A successful move clears the previous square when applicable, places the piece, and tests the eight possible winning lines. Otherwise the clock is settled and the turn switches. `view()` masks opponent-owned squares until the game ends.
+For online play, send your friend the invitation link or room code. Use
+separate browser tabs or devices for the two players. The same tab can refresh
+and rejoin while its session and the room still exist. Both players must accept
+an online rematch.
 
-The computer calls `choose()` with a masked view and only its current-turn collision evidence. Easy uses more randomness; Medium favors winning lines and potential threats; Hard also scores plausible opponent board configurations. The AI does not receive hidden opponent coordinates. Collisions are discovered by attempting moves through the same validation rules as the human.
+## Architecture and multiplayer
 
-In multiplayer, the server stores the real board and issues private random session tokens. Every move is validated on the server. Players poll the server approximately every 450 ms for their individual masked state. The server tracks authoritative cumulative clocks. A browser does not get the opponent's actual positions while a game is active.
+- `server.js` serves both games and the original Blind XO API.
+- `battleship.js` owns Battleship rooms and the `/api/battleship/` namespace.
+- `public/engine.js` and `public/fleet.js` hold the game rules. Battleship's AI
+  accepts its shot history as input. `public/app.js` and `public/naval.js`
+  handle rendering and client interaction.
+- `public/hub.js` registers games on the homepage. To add a game, give it a
+  dedicated page, engine and API namespace and register its card there.
 
-## Hosting on the public internet
+Rooms use authenticated HTTP polling. Private tokens stay in tab session
+storage and requests. Invite links carry only the room code. Server-side
+deadlines and state versions decide shot races. Active Battleship snapshots
+include your own fleet, public turns and shots, and the opponent's readiness
+and connection status. The first time an opponent's ship identity and cells
+become public is when that ship sinks or the match ends.
 
-The game is not deployed yet. Deploy this complete folder to a Node-capable host that runs a persistent web service; use `npm start` as the start command and the host-provided `PORT`. Use a public HTTPS URL for sharing invites. A static-only host cannot run this multiplayer server. For a single-instance prototype, no database is necessary.
+## Render deployment
 
-Important limitations: rooms live in RAM and expire after an hour of inactivity; a server restart wipes them. Do not run multiple independent instances without shared room storage and synchronization. The clock continues during disconnections. Private rooms do not have account authentication, rate limiting, public matchmaking or rankings. A production launch should add abuse protection, persistence, reconnect/abandonment policy, monitoring, load testing and cross-device testing. Offline computer games run entirely on the client and are not designed to resist local inspection.
+Use the existing web service with root directory `blind-xo`, start command
+`npm start`, and no required build step. Keep the service's current build
+setting and use a supported Node LTS release. The server honors Render's
+`PORT` and binds to `0.0.0.0`. `GET /api/health` returns `{"ok":true}`.
 
-## Verification
-
-`npm test`: seven passing tests, including all winning lines, collision privacy, movement and piece limits, timer expiry, AI legal moves, 60 simulated games, HTTP room authentication and rematches. Browser smoke tests ran with Chromium for offline play and a two-client online flow using a test bridge to the actual local HTTP server (direct browser navigation was blocked by the test environment). No public internet deployment or real-device network test has been performed.
+Rooms and tokens are held in memory on one server. Restarts, sleeping hosts
+and redeploys can remove rooms, and rooms expire after an hour of inactivity.
+Separate instances do not share game state. There are no accounts, public
+matchmaking, shared cross-game lobbies or verified rankings. Reconnection
+requires the original tab session. The release candidate still needs
+real-world multiplayer testing on the deployed service and physical devices.
