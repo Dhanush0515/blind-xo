@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battleship · Game Hub</title>
+  <link rel="stylesheet" href="/fleet.css">
+  <script defer src="/fleet.js"></script>
+  <script defer src="/naval.js"></script>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <a href="/">← Game Hub</a>
+    <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  </header>
+  <h1>Battleship</h1>
+  <p id="notice" role="status"></p>
+  <section id="menu" class="panel">
+    <h2>Choose a match</h2>
+    <div class="settings">
+      <label>Guest name <input id="name" maxlength="24" value="Captain" autocomplete="nickname"></label>
+      <label>Computer difficulty <select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
+      <label>Computer thinking delay <select id="pace"><option value="180">Quick</option><option value="420" selected>Normal</option><option value="850">Relaxed</option></select></label>
+      <label>Turn timer <select id="turn"><option value="0">Off</option><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select></label>
+      <label>Deployment timer <select id="deploy"><option value="0">Off</option><option value="120">2 minutes</option><option value="180" selected>3 minutes</option><option value="300">5 minutes</option></select></label>
+    </div>
+    <div class="actions">
+      <button id="solo" class="primary">Play computer</button>
+      <button id="create">Create online room</button>
+      <button id="how">How to play</button>
+    </div>
+    <form id="join" class="actions">
+      <label>Room code <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" required></label>
+      <button>Join online room</button>
+    </form>
+    <details><summary>Local statistics</summary><p id="history"></p></details>
+  </section>
+  <section id="lobby" class="panel" hidden>
+    <h2>Invite a friend</h2>
+    <p id="room" class="code"></p>
+    <label>Invitation link <input id="invite" readonly></label>
+    <div class="actions"><button id="copy" class="primary">Copy invite link</button></div>
+  </section>
+  <section id="match" hidden>
+    <div class="match-head">
+      <div><h2 id="phase" aria-live="polite"></h2><p id="players"></p></div>
+      <p id="timer" class="clock" aria-label="Time remaining"></p>
+    </div>
+    <div id="placement" class="panel" hidden>
+      <h3>Fleet inventory</h3>
+      <div id="inventory" class="actions"></div>
+      <p>Choose a ship and select its starting square. Ships extend right or down.</p>
+      <div class="actions">
+        <button id="rotate" title="Keyboard shortcut R">Rotate · Horizontal</button>
+        <button id="remove">Remove ship</button>
+        <button id="random">Randomize fleet</button>
+        <button id="clear">Clear board</button>
+        <button id="ready" class="primary">Ready for battle</button>
+        <button id="unready" hidden>Cancel readiness</button>
+      </div>
+    </div>
+    <div id="boards" class="boards">
+      <section id="ownPanel" class="panel board-panel">
+        <h3>Your fleet</h3>
+        <div id="own" class="grid" role="group" aria-label="Your fleet board"></div>
+        <ul id="ownStatus" class="fleet-status"></ul>
+      </section>
+      <section id="enemyPanel" class="panel board-panel" hidden>
+        <h3>Enemy waters</h3>
+        <div id="enemy" class="grid" role="group" aria-label="Enemy targeting board"></div>
+        <ul id="enemyStatus" class="fleet-status"></ul>
+      </section>
+    </div>
+    <section id="results" class="panel" hidden>
+      <h3>Match results</h3>
+      <p id="summary"></p>
+      <div class="actions">
+        <button id="rematch" class="primary">Rematch</button>
+        <button id="resultLobby">Return to lobby</button>
+        <a href="/">Return to Game Hub</a>
+      </div>
+    </section>
+    <section id="events" class="panel" hidden>
+      <h3>Match log</h3>
+      <ol id="log" reversed></ol>
+    </section>
+  </section>
+  <div id="leaveActions" class="actions" hidden>
+    <button id="resign">Resign match</button>
+    <button id="leave">Return to game menu</button>
+  </div>
+</main>
+<dialog id="rules">
+  <h2>How to play</h2>
+  <ol>
+    <li>Deploy five ships on your 10×10 board. Lengths are 5, 4, 3, 3 and 2. Ships can touch. They can’t overlap or extend beyond the edge.</li>
+    <li>Rotate horizontally or vertically using Rotate or R. Select Ready when your fleet is complete. If the deployment clock runs out, the game places any remaining ships.</li>
+    <li>Take turns firing once at a coordinate such as A1. A dot is a miss, a cross is a hit, and a filled diamond marks a sunk ship. A hit does not grant an extra turn.</li>
+    <li>Sink all five enemy ships to win. A turn timeout skips your turn, and three consecutive missed turns forfeit the match.</li>
+    <li>For online play, share the private room code or invitation link. Both players must accept to start a rematch.</li>
+  </ol>
+  <form method="dialog"><button class="primary">Close rules</button></form>
+</dialog>
+</body>
+</html>
