@@ -1,4 +1,4 @@
-# Game Hub · v1.1.0-rc.1
+# Game Hub · v1.1.1
 
 Two browser games with solo computer opponents and private two-player rooms. Visit
 the hub at `/`, Blind XO at `/blind-xo` or Battleship at `/battleship`.

@@ -54,7 +54,7 @@ const server=http.createServer(async(req,res)=>{
       '/':'index.html','/index.html':'index.html','/blind-xo':'xo.html','/blind-xo/':'xo.html',
       '/battleship':'battleship.html','/battleship/':'battleship.html',
       '/style.css':'style.css','/engine.js':'engine.js','/app.js':'app.js',
-      '/hub.css':'hub.css','/hub.js':'hub.js','/fleet.css':'fleet.css','/fleet.js':'fleet.js','/naval.js':'naval.js',
+      '/arcade.css':'arcade.css','/arcade.js':'arcade.js','/hub.css':'hub.css','/hub.js':'hub.js','/fleet.css':'fleet.css','/fleet.js':'fleet.js','/naval.js':'naval.js',
     };const file=legacyInvite?'xo.html':Object.hasOwn(files,u.pathname)?files[u.pathname]:null;if(!file)return json(res,404,{error:'Not found'});
     const ext=path.extname(file);res.writeHead(200,{'Content-Type':{'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'}[ext],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});if(req.method==='HEAD')return res.end();fs.createReadStream(path.join(__dirname,'public',file)).pipe(res);
   }catch(e){if(!res.headersSent&&!res.destroyed)json(res,400,{error:e.message==='Invalid JSON'?'Invalid JSON':'Request failed'});}

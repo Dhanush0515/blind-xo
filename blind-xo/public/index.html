@@ -2,16 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Game Hub</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23161b29%22/%3E%3Cpath%20d%3D%22M10%2010h12c4%200%207%2012%202%2012l-5-4h-6l-5%204c-5%200-2-12%202-12Zm0%203v6m-3-3h6m7-2h1m2%203h1%22%20fill%3D%22none%22%20stroke%3D%22%23b8a9ff%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E"><script src="/arcade.js"></script>
+  <link rel="stylesheet" href="/arcade.css">
   <link rel="stylesheet" href="/hub.css">
   <script src="/hub.js" defer></script>
 </head>
 <body>
-  <main class="hub">
-    <header><h1 id="title">Game Hub</h1></header>
-    <div id="games" class="games"></div>
-    <footer>More games coming soon</footer>
-  </main>
+  <div class="hub">
+    <nav class="arcade-nav" aria-label="Main navigation">
+      <a class="wordmark" href="/"><svg width="30" height="24" viewBox="0 0 30 24" fill="none" aria-hidden="true"><path d="M8 6h14c3 0 5 5 5 9s-3 4-5 2l-3-3h-8l-3 3c-2 2-5 2-5-2s2-9 5-9Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 9v6m-3-3h6m8-2h1m2 3h1" stroke="currentColor" stroke-width="1.6"/></svg><span data-arcade-title>Game Hub</span></a>
+      <div class="nav-controls"><a href="#library">Games</a><button data-theme-toggle aria-label="Light theme"></button><button data-global-sound aria-label="Global sound"></button></div>
+    </nav>
+    <main>
+      <header class="hero"><h1>Small games. Big rivalries.</h1><p>Play solo. Challenge friends. Outsmart everyone.</p></header>
+      <section id="library" aria-labelledby="library-heading">
+        <div class="section-heading"><h2 id="library-heading">Explore Games</h2><span id="count"></span></div>
+        <div id="games" class="games"></div>
+        <p class="upcoming">More games coming soon</p>
+      </section>
+    </main>
+    <footer><span data-arcade-title>Game Hub</span></footer>
+  </div>
 </body>
 </html>

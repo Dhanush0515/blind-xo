@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const E=window.BlindXO,$=id=>document.getElementById(id),offline=location.protocol==='file:';
-let mode=null,local=null,current=null,room=null,session=null,screen='home',selected=null,flash=null,flashTimer=null,aiTimer=null,poll=null,busy=false,epoch=0,received=0,difficulty='medium',sound=false,audio=null,lastMessage='',lastRenderedEnd=false;
+let mode=null,local=null,current=null,room=null,session=null,screen='home',selected=null,flash=null,flashTimer=null,aiTimer=null,poll=null,busy=false,epoch=0,received=0,difficulty='medium',sound=window.Arcade?.sound(false) ?? false,audio=null,lastMessage='',lastRenderedEnd=false;
 const cells=Array.from({length:9},(_,i)=>{const b=document.createElement('button');b.className='cell';b.type='button';b.addEventListener('click',()=>clickCell(i));$('board').append(b);return b;});
 const symbols={X:'<svg viewBox="0 0 100 100" aria-hidden="true"><path class="x draw" d="M26 26L74 74 M74 26L26 74"/></svg>',O:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="o draw" cx="50" cy="50" r="30"/></svg>'};
 function show(s){screen=s;for(const id of ['home','lobby','game'])$(id).hidden=id!==s;}
@@ -38,7 +38,7 @@ $('solo').onclick=startLocal;$('create').onclick=()=>enter('create',{seconds:Num
 $('copyRoom').onclick=async()=>{const url=new URL(location.href);url.search='';url.searchParams.set('room',session.code);try{await navigator.clipboard.writeText(url.href);$('lobbyStatus').textContent='Invite link copied!';}catch{$('lobbyStatus').textContent=`Share room code: ${session.code}`;}};
 $('cancel').onclick=home;$('brand').onclick=()=>screen==='game'?current?.active?resign(true):home():home();$('leave').onclick=()=>resign(true);$('resign').onclick=()=>resign();$('resultHome').onclick=home;
 $('rematch').onclick=async()=>{if(mode==='solo'){startLocal();return;}if(busy)return;const g=epoch;busy=true;render();try{const r=await api('rematch',{round:room.round});if(g===epoch){apply(r);if(r.error)note(r.error);}}catch(e){if(g===epoch)note(e.message);}finally{if(g===epoch){busy=false;render();}}};
-for(const id of ['how','gameHow'])$(id).onclick=()=>$('rules').showModal();for(const id of ['closeRules','understood'])$(id).onclick=()=>$('rules').close();$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(sound));if(sound)beep('move');};
+for(const id of ['how','gameHow'])$(id).onclick=()=>$('rules').showModal();for(const id of ['closeRules','understood'])$(id).onclick=()=>$('rules').close();$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(sound));$('sound').onclick=()=>{sound=!sound;window.Arcade?.setSound(sound);$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(sound));if(sound)beep('move');};
 setInterval(()=>{if(mode==='solo'&&local?.active){E.tick(local);if(!local.active){clearTimeout(aiTimer);setView(E.view(local,'X'));render();}}clocks();},100);
 if(offline){$('create').disabled=true;$('joinForm').querySelector('button').disabled=true;$('roomInput').disabled=true;home();}else{const invite=new URLSearchParams(location.search).get('room');if(invite)$('roomInput').value=invite.toUpperCase().slice(0,6);restore();}
 })();

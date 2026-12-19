@@ -68,3 +68,34 @@ dialog li { margin-bottom: .5rem; }
 #results.defeat { border-color: #eea8b4; animation: settle .38s ease-out; }
 @keyframes reveal { from { opacity: .45; } }
 @keyframes settle { from { opacity: .65; transform: translateY(-.22rem); } }
+
+/* Arcade theme and naval board finishes */
+:root{background:var(--bg);color:var(--text);font-family:var(--font);--panel:var(--surface);--border:var(--line);--mint:var(--teal);--accent:var(--teal);--water:#162e3d;--target-water:#153943;--grid-line:#446778;--miss:#325167;--hit:#8c344b;--sunk:#602136;--hull:#7be1d1}
+:root[data-theme="light"]{--water:#d5e5ed;--target-water:#cdeae7;--grid-line:#819eae;--miss:#35566b;--hit:#912944;--sunk:#691b32;--hull:#00675f}
+main{width:min(71rem,100%);padding:16px max(var(--space),env(safe-area-inset-right)) 2rem max(var(--space),env(safe-area-inset-left))}
+.mast{padding-bottom:12px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(2.25rem,6vw,3.65rem)}
+.panel{border-radius:var(--radius);box-shadow:var(--shadow)}
+button,input,select{background:var(--raised);color:var(--text)}
+.primary{background:var(--teal);color:var(--bg)}
+#notice{color:var(--danger);min-height:1.25em;margin:.3rem 0}
+.match-head{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:var(--radius);padding:10px 12px}
+.match-head p{margin:0;color:var(--sub)}
+.match-head .clock{color:var(--teal);font-size:clamp(1.3rem,4vw,1.9rem);font-variant-numeric:tabular-nums}
+.grid .axis,.fleet-status{color:var(--sub)}
+.cell{background:var(--water);border-color:var(--grid-line)}
+#enemy .cell{background:var(--target-water)}
+.cell.ship,#enemy .cell.ship{background:var(--water);color:transparent;position:relative}
+.cell.ship::after,#inventory button::before{content:"";display:block;background:var(--hull);clip-path:polygon(50% 0,78% 20%,86% 72%,70% 100%,30% 100%,14% 72%,22% 20%);width:44%;height:72%;position:absolute}
+#inventory button{position:relative;padding-left:1.55rem}
+#inventory button::before{width:.65rem;height:1rem;left:.55rem;top:50%;transform:translateY(-50%)}
+#inventory button[aria-pressed="true"]{background:var(--surface);box-shadow:inset 0 -2px 0 var(--teal)}
+.cell.miss,#enemy .cell.miss{background:var(--miss)}
+.cell.hit,#enemy .cell.hit{background:var(--hit)}
+.cell.sunk,#enemy .cell.sunk{background:var(--sunk)}
+#enemy.target .cell[aria-disabled="false"]:is(:hover,:focus-visible){background:var(--raised);border-color:var(--teal)}
+#enemy.target .cell[aria-disabled="false"]:is(:hover,:focus-visible)::after{color:var(--teal)}
+.cell.valid{outline-color:var(--teal)}
+.cell.invalid{outline-color:var(--danger)}
+#log li{border-bottom:1px solid var(--line);padding:.32rem 0}
+@media(max-width:47rem){main{width:min(100%,39rem);padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}.grid{gap:1px}.board-panel{padding:7px}.cell{border-radius:12%}}
