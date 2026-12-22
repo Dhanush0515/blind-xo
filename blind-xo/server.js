@@ -3,6 +3,7 @@ const http=require('node:http'), fs=require('node:fs'), path=require('node:path'
 const E=require('./public/engine');
 const {createBattleship}=require('./battleship');
 const battleship=createBattleship();
+const connectRooms=require('./connect-rooms').createConnectRooms();
 const rooms=new Map(), PORT=Number(process.env.PORT)||3000;
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const token=()=>crypto.randomBytes(24).toString('hex');
@@ -14,6 +15,7 @@ function state(r,p){const now=Date.now();return {code:r.code,waiting:!r.game,rou
 const server=http.createServer(async(req,res)=>{
   try{
     const u=new URL(req.url,'http://localhost');
+    if(u.pathname.startsWith('/api/connect-four/'))return await connectRooms.handle(req,res,u.pathname.slice('/api/connect-four/'.length),json);
     if(u.pathname.startsWith('/api/battleship/'))return await battleship.handle(req,res,u.pathname.slice('/api/battleship/'.length),json);
     if(u.pathname.startsWith('/api/')){
       const method=req.method,route=u.pathname;
@@ -53,12 +55,14 @@ const server=http.createServer(async(req,res)=>{
     const files={
       '/':'index.html','/index.html':'index.html','/blind-xo':'xo.html','/blind-xo/':'xo.html',
       '/battleship':'battleship.html','/battleship/':'battleship.html',
+      '/connect-four':'connect-four.html','/connect-four/':'connect-four.html',
+      '/connect-four.css':'connect-four.css','/connect-art.css':'connect-art.css','/connect-art.js':'connect-art.js','/connect-engine.js':'connect-engine.js','/connect-ui.js':'connect-ui.js','/connect-worker.js':'connect-worker.js',
       '/style.css':'style.css','/engine.js':'engine.js','/app.js':'app.js',
       '/arcade.css':'arcade.css','/arcade.js':'arcade.js','/hub.css':'hub.css','/hub.js':'hub.js','/fleet.css':'fleet.css','/fleet.js':'fleet.js','/naval.js':'naval.js',
     };const file=legacyInvite?'xo.html':Object.hasOwn(files,u.pathname)?files[u.pathname]:null;if(!file)return json(res,404,{error:'Not found'});
     const ext=path.extname(file);res.writeHead(200,{'Content-Type':{'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'}[ext],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});if(req.method==='HEAD')return res.end();fs.createReadStream(path.join(__dirname,'public',file)).pipe(res);
   }catch(e){if(!res.headersSent&&!res.destroyed)json(res,400,{error:e.message==='Invalid JSON'?'Invalid JSON':'Request failed'});}
 });
-setInterval(()=>{const now=Date.now();battleship.tick(now);for(const [c,r] of rooms){if(r.game)E.tick(r.game,now);if(now-r.last>60*60*1000)rooms.delete(c);}},1000).unref();
+setInterval(()=>{const now=Date.now();battleship.tick(now);connectRooms.prune(now);for(const [c,r] of rooms){if(r.game)E.tick(r.game,now);if(now-r.last>60*60*1000)rooms.delete(c);}},1000).unref();
 if(require.main===module)server.listen(PORT,'0.0.0.0',()=>console.log(`Blind XO: http://localhost:${PORT}`));
 module.exports={server,rooms};

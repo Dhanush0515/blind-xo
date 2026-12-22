@@ -1,7 +1,7 @@
-# Game Hub · v1.1.1
+# Game Hub · v1.2.0-rc.1
 
-Two browser games with solo computer opponents and private two-player rooms. Visit
-the hub at `/`, Blind XO at `/blind-xo` or Battleship at `/battleship`.
+Three browser games with solo computer opponents and private two-player rooms. Visit
+the hub at `/`, Blind XO at `/blind-xo`, Battleship at `/battleship`, or Connect Four at `/connect-four`.
 
 ## Run locally
 
@@ -12,9 +12,9 @@ cd blind-xo
 npm start
 ```
 
-Open `http://localhost:3000`. The same process serves both games, their assets
+Open `http://localhost:3000`. The same process serves all three games, their assets
 and their APIs. There are no external packages or build steps. Run `npm test`
-from the same directory. The suite covers both game engines, AI simulations,
+from the same directory. The suite covers all game engines, AI simulations,
 routes and authoritative multiplayer flows.
 
 ## Blind XO
@@ -47,13 +47,28 @@ separate browser tabs or devices for the two players. The same tab can refresh
 and rejoin while its session and the room still exist. Both players must accept
 an online rematch.
 
+## Connect Four
+
+Play the computer, share a device with a second player, or send a private room
+invitation. Take turns dropping discs into seven columns and connect four in
+any direction. A full board without a winning line is a draw. Red starts by
+default and rematches alternate the starter. The turn timer defaults to 30
+seconds and can be disabled. Running out of time forfeits the match.
+
+Hard AI uses a bounded alpha-beta search in a browser worker. The room API
+independently validates turns, deadlines and match revisions. Refresh an
+online game in the same tab to recover your seat while the room still exists.
+Statistics belong to this browser.
+
 ## Architecture and multiplayer
 
-- `server.js` serves both games and the original Blind XO API.
+- `server.js` serves all three games and the original Blind XO API.
 - `battleship.js` owns Battleship rooms and the `/api/battleship/` namespace.
 - `public/engine.js` and `public/fleet.js` hold the game rules. Battleship's AI
   accepts its shot history as input. `public/app.js` and `public/naval.js`
   handle rendering and client interaction.
+- `connect-rooms.js` serves `/api/connect-four/`. The server and browser share
+  `public/connect-engine.js`.
 - `public/hub.js` registers games on the homepage. To add a game, give it a
   dedicated page, engine and API namespace and register its card there.
 
