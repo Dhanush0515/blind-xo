@@ -1,45 +1,16 @@
 'use strict';
 const { randomBytes, randomInt } = require('node:crypto');
 const Fleet = require('./public/fleet');
+const { readBody, rateLimit } = require('./room-http');
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const roomCode = /^[A-HJ-NP-Z2-9]{6}$/;
 const lifetime = 60 * 60 * 1000;
 const offlineAfter = 12_000;
 const routes = new Set(['create', 'join', 'state', 'fleet', 'unready', 'shot', 'resign', 'rematch']);
 
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let bytes = 0;
-    const chunks = [];
-    req.on('data', chunk => {
-      bytes += chunk.length;
-      if (bytes <= 4096) chunks.push(chunk);
-      else reject(413);
-    });
-    req.on('end', () => {
-      if (bytes > 4096) return;
-      try {
-        const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        if (!value || Array.isArray(value) || typeof value !== 'object') return reject(400);
-        resolve(value);
-      } catch { reject(400); }
-    });
-    req.on('error', () => reject(400));
-  });
-}
-
 function createBattleship({ now = Date.now, random = Math.random } = {}) {
   const rooms = new Map();
-  const limits = new Map();
-  function limited(key, time, max) {
-    const entry = limits.get(key);
-    if (!entry || time >= entry.until) {
-      if (!entry && limits.size >= 4000) return true;
-      limits.set(key, { count: 1, until: time + 10_000 });
-      return false;
-    }
-    return ++entry.count > max;
-  }
+  const { check: limited, prune } = rateLimit();
   function snapshot(room, player, time) {
     return {
       ...Fleet.view(room.game, player), code: room.code, serverTime: time,
@@ -57,7 +28,7 @@ function createBattleship({ now = Date.now, random = Math.random } = {}) {
       if (time - room.touched >= lifetime) rooms.delete(code);
       else Fleet.advance(room.game, time, random);
     }
-    for (const [key, entry] of limits) if (time >= entry.until) limits.delete(key);
+    prune(time);
   }
   async function handle(req, res, route, json) {
     const send = (status, data) => json(res, status, data);

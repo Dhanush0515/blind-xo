@@ -1,0 +1,4 @@
+.connect { --accent:var(--violet); }
+.connect .art,.connect-illustration { background:#192750; }
+.connect-illustration { display:grid; place-items:center; margin:1rem 0; border:1px solid var(--line); border-radius:var(--radius); }
+.connect-illustration svg { width:100%; height:clamp(120px,26vw,168px); }

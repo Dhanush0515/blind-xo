@@ -29,6 +29,11 @@ const games = [
       <path d="M110 140v-12h12m237-56v12h-12" stroke="#97eee4" stroke-width="2" fill="none"/>
     </svg>`,
   },
+  {
+    name:'Connect Four', route:'/connect-four', art:'connect', genre:'Strategy', modes:'Solo / Local / Online',
+    description:'Drop your discs, build your strategy and connect four before your opponent.',
+    illustration:window.ConnectArt,
+  },
 ];
 document.title = Arcade.title;
 document.getElementById('count').textContent = games.length + ' games available';
@@ -36,7 +41,7 @@ for (const game of games) {
   const card = document.createElement('article');
   card.className = game.art + ' card';
   card.innerHTML = `<div class="art">${game.illustration}</div><div class="details">
-    <p class="meta">${game.genre} <span>·</span> Solo / Online <span>·</span> 1–2 players</p>
+    <p class="meta">${game.genre} <span>·</span> ${game.modes || 'Solo / Online'} <span>·</span> 1–2 players</p>
     <h3>${game.name}</h3><p class="description">${game.description}</p>
     <a href="${game.route}">Play ${game.name} <span aria-hidden="true">↗</span></a>
   </div>`;
